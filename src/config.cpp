@@ -1436,6 +1436,37 @@ bool Config::configureSystem(RosNodeType* node)
       MICROSTRAIN_MIP_SDK_ERROR(node_, mip_cmd_result, "Failed to set baudrate for port %#X", septentrio_input_port);
     }
   }
+  float septentrio_heading_offset;
+  getParam<float>(node, "septentrio_heading_offset", septentrio_heading_offset, 0.0);
+
+  if (septentrio_heading_offset != 0.0)
+  {
+    // Go into direct mode to Septentrio receiver via UART3
+    MICROSTRAIN_DEBUG(node, "Setting Septentrio heading offset to %f degrees", septentrio_heading_offset);
+    if (!(mip_cmd_result = mip::commands_system::writeCommMode(*mip_device_, 0x13)))
+      {
+        MICROSTRAIN_MIP_SDK_ERROR(node_, mip_cmd_result, "Failed to set communication mode for port %#X", 0x13);
+      }
+    else
+      MICROSTRAIN_DEBUG(node_, "Communication mode set to direct mode for port %#X", 0x13);
+    char buf[64] = "";
+    int len = std::snprintf(buf, sizeof(buf), "sto,%.1f\r\n", septentrio_heading_offset);
+
+    // Send dummy command to Septentrio to clear out command buffer
+    mip_device_->send(reinterpret_cast<uint8_t const *>("\0\r\n"), 3);
+
+    if (mip_device_->send(reinterpret_cast<uint8_t const *>(buf), std::strlen(buf)))
+      {
+        MICROSTRAIN_DEBUG(node, "Septentrio heading offset set to %f degrees", septentrio_heading_offset);
+      }
+    usleep(10000);
+    // Set the comm mode back to normal
+
+    if (!(mip_cmd_result = mip::commands_system::writeCommMode(*mip_device_, 0x01)))
+    {
+      MICROSTRAIN_ERROR(node, "Failed to set communication back to normal mode %#X", 0x01);
+    }
+  }
 
 
   return true;

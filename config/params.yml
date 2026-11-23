@@ -172,7 +172,7 @@ gnss_beidou_enable  : True
 # 
 septentrio_input_enable : False # Enable Sepentrio Binary Protocol input on a specified port (If )
 septentrio_input_port   : 0x13  # Port to enable Sepntrio Binary protocol on, default value of UART3 (0x13) for use with Nova Development Board
-
+septentrio_heading_offset : 0.0 # Heading offset in degrees to apply to the Septentrio heading. For more information on configuring the Septentrio heading offset, see https://customersupport.septentrio.com/s/article/Setting-up-and-configuring-the-INS-receivers-compensating-for-a-non-default-antenna-orientation
 # ****************************************************************** 
 # RTK Settings (only applicable for devices with RTK support (e.g. GQ7) )
 # ****************************************************************** 
