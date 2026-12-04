@@ -715,7 +715,7 @@ bool Config::configureGNSS(RosNodeType* node)
   // RTK configuration
   if (mip_device_->supportsDescriptor(descriptor_set, mip::commands_gnss::CMD_RTK_DONGLE_CONFIGURATION))
   {
-    uint8_t reserved[3];
+    uint8_t reserved[3] = {};
     MICROSTRAIN_INFO(node_, "Setting RTK dongle enable to %d", rtk_dongle_enable_);
     if (!(mip_cmd_result = mip::commands_gnss::writeRtkDongleConfiguration(*mip_device_, rtk_dongle_enable_, reserved)))
     {
@@ -747,7 +747,7 @@ bool Config::configureGNSS(RosNodeType* node)
       gnss_galileo_enable = gnss_galileo_enable_bool ? 3 : 0;
       gnss_beidou_enable  = gnss_beidou_enable_bool  ? 3 : 0;
     }
-    uint8_t reserved[4];
+    uint8_t reserved[4] = {};
     MICROSTRAIN_INFO(node_, "Setting GNSS Signal Configuration to:");
     MICROSTRAIN_INFO(node_, "  gps_enable = %d", gnss_gps_enable);
     MICROSTRAIN_INFO(node_, "  glonass_enable = %d", gnss_glonass_enable);
