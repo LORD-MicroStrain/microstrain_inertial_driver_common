@@ -1466,6 +1466,31 @@ bool Config::configureSystem(RosNodeType* node)
     {
       MICROSTRAIN_ERROR(node, "Failed to set communication back to normal mode %#X", 0x01);
     }
+
+    // Send special hidden command for
+    // if (mip_device_->supportsDescriptor(mip::commands_3dm::DESCRIPTOR_SET,
+    // 0x25))
+    {
+      MICROSTRAIN_DEBUG(node, "Sending special hidden command for Septentrio");
+      const uint8_t descriptor_set = 0x0C;
+      const uint8_t field_descriptor = 0x25;
+      const uint8_t payload[] = {0x01, 0x00, 0x01};
+
+      mip::PacketBuf packet(descriptor_set);
+
+      if (!packet.addField(field_descriptor, payload, sizeof(payload))) {
+        MICROSTRAIN_ERROR(node_, "Failed to build MIP command packet");
+      } else {
+        packet.finalize();
+
+        if (!packet.isValid()) {
+          MICROSTRAIN_ERROR(node_, "Constructed MIP packet is invalid");
+        } else {
+          if (!mip_device_->send(packet.data().data(), packet.totalLength())) {
+            MICROSTRAIN_ERROR(node_, "Failed to send MIP command packet");
+          }
+        }
+      }
   }
 
 
