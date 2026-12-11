@@ -1491,8 +1491,8 @@ bool Config::configureSystem(RosNodeType* node)
           }
         }
       }
+    }
   }
-
 
   return true;
 }
